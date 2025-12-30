@@ -1,0 +1,6 @@
+kind_binary_version: "v0.23.0"
+minikube_binary_version: "v1.33.1"
+
+kind_install_path: /usr/local/bin/kind
+minikube_install_path: /usr/local/bin/minikube
+

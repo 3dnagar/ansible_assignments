@@ -1,0 +1,28 @@
+---
+dependencies:
+  - role: k8s_local_cluster
+
+galaxy_info:
+  role_name: cilium
+  author: Deepak Nagar
+  description: >
+    Installs and configures Cilium CNI on a local Kubernetes cluster
+    created using Kind.
+  company: Self
+  license: MIT
+  min_ansible_version: "2.14"
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - "20.04"
+        - "22.04"
+        - "24.04"
+
+  galaxy_tags:
+    - kubernetes
+    - k8s
+    - cilium
+    - networking
+    - cni
+    - kind

@@ -1,0 +1,4 @@
+---
+- name: Restart Cilium
+  command: kubectl rollout restart daemonset/cilium -n {{ cilium_namespace }}
+

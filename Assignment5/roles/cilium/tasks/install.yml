@@ -1,0 +1,31 @@
+- name: Check if Cilium is already installed
+  command: kubectl -n {{ cilium_namespace }} get daemonset cilium
+  register: cilium_check
+  failed_when: false
+  changed_when: false
+
+- name: Add Cilium Helm repository
+  command: helm repo add cilium {{ cilium_helm_repo }}
+  changed_when: false
+  when: cilium_check.rc != 0 or (cilium_force_reinstall | bool)
+
+- name: Update Helm repositories
+  command: helm repo update
+  changed_when: false
+  when: cilium_check.rc != 0 or (cilium_force_reinstall | bool)
+
+- name: Render Cilium Helm values
+  template:
+    src: values.yaml.j2
+    dest: /tmp/cilium-values.yaml
+  notify: Restart Cilium
+  when: cilium_check.rc != 0 or (cilium_force_reinstall | bool)
+
+- name: Install / Upgrade Cilium using Helm
+  command: >
+    helm upgrade --install {{ cilium_release_name }} cilium/cilium
+    --version {{ cilium_version }}
+    --namespace {{ cilium_namespace }}
+    --create-namespace
+    -f /tmp/cilium-values.yaml
+  when: cilium_check.rc != 0 or (cilium_force_reinstall | bool)

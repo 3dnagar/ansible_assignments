@@ -1,0 +1,111 @@
+---
+- name: Configure Ubuntu EC2 and deploy Spring3HibernateApp (Idempotent)
+  hosts: web
+  become: yes
+  gather_facts: yes
+
+  vars:
+    tomcat_version: "7.0.108"
+    tomcat_install_dir: /opt/tomcat
+    tomcat_home: /opt/tomcat/apache-tomcat-7.0.108
+    tomcat_archive: "/tmp/apache-tomcat-{{ tomcat_version }}.tar.gz"
+    app_repo: https://github.com/opstree/spring3hibernate.git
+    app_dir: /opt/spring3hibernate
+    war_file: "{{ app_dir }}/target/Spring3HibernateApp.war"
+
+  tasks:
+
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+      changed_when: false
+
+    - name: Install required packages
+      apt:
+        name:
+          - openjdk-11-jdk
+          - maven
+          - mysql-server
+          - git
+          - curl
+        state: present
+
+    - name: Ensure MySQL service is running
+      service:
+        name: mysql
+        state: started
+        enabled: yes
+
+    - name: Create Tomcat base directory
+      file:
+        path: "{{ tomcat_install_dir }}"
+        state: directory
+        mode: '0755'
+
+    - name: Download Tomcat archive
+      get_url:
+        url: "https://archive.apache.org/dist/tomcat/tomcat-7/v{{ tomcat_version }}/bin/apache-tomcat-{{ tomcat_version }}.tar.gz"
+        dest: "{{ tomcat_archive }}"
+      when: not tomcat_home is exists
+
+    - name: Extract Tomcat
+      unarchive:
+        src: "{{ tomcat_archive }}"
+        dest: "{{ tomcat_install_dir }}"
+        remote_src: yes
+        creates: "{{ tomcat_home }}"
+
+    - name: Create Tomcat systemd service
+      copy:
+        dest: /etc/systemd/system/tomcat.service
+        content: |
+          [Unit]
+          Description=Apache Tomcat
+          After=network.target
+
+          [Service]
+          Type=forking
+          ExecStart={{ tomcat_home }}/bin/startup.sh
+          ExecStop={{ tomcat_home }}/bin/shutdown.sh
+          User=root
+          Group=root
+          Restart=always
+
+          [Install]
+          WantedBy=multi-user.target
+      notify: reload systemd
+
+    - name: Start and enable Tomcat
+      service:
+        name: tomcat
+        state: started
+        enabled: yes
+
+    - name: Clone Spring3HibernateApp repository
+      git:
+        repo: "{{ app_repo }}"
+        dest: "{{ app_dir }}"
+        update: no
+
+    - name: Build WAR file using Maven
+      command: mvn clean package -DskipTests -B
+      args:
+        chdir: "{{ app_dir }}"
+        creates: "{{ war_file }}"
+
+    - name: Deploy WAR to Tomcat
+      copy:
+        src: "{{ war_file }}"
+        dest: "{{ tomcat_home }}/webapps/Spring3HibernateApp.war"
+        remote_src: yes
+      notify: restart tomcat
+
+  handlers:
+
+    - name: reload systemd
+      command: systemctl daemon-reload
+
+    - name: restart tomcat
+      service:
+        name: tomcat
+        state: restarted

@@ -1,0 +1,7 @@
+---
+- name: Wait for Cilium daemonset rollout
+  command: kubectl rollout status daemonset/cilium -n {{ cilium_namespace }}
+
+- name: Verify Cilium pods
+  command: kubectl -n {{ cilium_namespace }} get pods
+  changed_when: false

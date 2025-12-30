@@ -1,0 +1,48 @@
+
+---
+########################################
+# Package Management
+########################################
+system_packages:
+  - git
+  - curl
+  - vim
+  - tree
+  - unzip
+  - htop
+
+########################################
+# Group Management
+########################################
+system_groups:
+  - dev
+  - ops
+  - admin
+
+########################################
+# User Management
+########################################
+system_users:
+  - name: dev1
+    groups: dev
+    shell: /bin/bash
+  - name: dev2
+    groups: dev
+    shell: /bin/bash
+  - name: ops1
+    groups: ops
+    shell: /bin/bash
+  - name: admin1
+    groups: admin
+    shell: /bin/bash
+    sudo: true
+
+
+########################################
+# Directory Structure Management
+########################################
+
+system_directories:
+  - path: /opt/apps
+  - path: /opt/scripts
+  - path: /var/log/custom

@@ -1,0 +1,9 @@
+---
+- name: Clone required git repositories
+  git:
+    repo: "{{ item.repo }}"
+    dest: "{{ item.dest }}"
+    version: "{{ item.version }}"
+    update: "{{ item.update_repo }}"
+  loop: "{{ git_repositories }}"
+

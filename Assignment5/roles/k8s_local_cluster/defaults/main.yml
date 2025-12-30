@@ -1,0 +1,16 @@
+k8s_distribution: kind
+
+cluster_name: local-k8s
+k8s_version: "v1.29.0"
+
+kind_node_count: 2
+kind_image: "kindest/node:v1.29.0"
+
+minikube_driver: docker
+minikube_cpus: 2
+minikube_memory: 4096
+
+k8s_force_recreate: false
+
+# kube-proxy replacement support
+disable_kube_proxy: false

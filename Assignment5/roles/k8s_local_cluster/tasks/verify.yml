@@ -1,0 +1,34 @@
+---
+- name: Ensure kubeconfig directory exists for ubuntu user
+  ansible.builtin.file:
+    path: /home/ubuntu/.kube
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+    mode: '0700'
+
+- name: Export kubeconfig for Kind cluster (force overwrite, user context)
+  ansible.builtin.command: >
+    kind export kubeconfig
+    --name {{ cluster_name }}
+    --kubeconfig /home/ubuntu/.kube/config
+  become: false
+  changed_when: false
+
+- name: Verify Kubernetes cluster info
+  ansible.builtin.command: kubectl cluster-info
+  register: cluster_info
+  changed_when: false
+
+- name: Show Kubernetes cluster info
+  ansible.builtin.debug:
+    msg: "{{ cluster_info.stdout_lines }}"
+
+- name: Get Kubernetes nodes
+  ansible.builtin.command: kubectl get nodes -o wide
+  register: node_info
+  changed_when: false
+
+- name: Show Kubernetes nodes
+  ansible.builtin.debug:
+    msg: "{{ node_info.stdout_lines }}"

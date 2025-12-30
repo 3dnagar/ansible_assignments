@@ -1,0 +1,8 @@
+---
+- name: Setup Kubernetes cluster and Cilium
+  hosts: k8s
+  become: true
+  roles:
+    - cilium
+
+

@@ -1,0 +1,24 @@
+---
+- name: Create system groups
+  group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ system_groups }}"
+
+- name: Create system users
+  user:
+    name: "{{ item.name }}"
+    groups: "{{ item.groups }}"
+    shell: "{{ item.shell }}"
+    state: present
+  loop: "{{ system_users }}"
+
+- name: Grant sudo access to admin users
+  copy:
+    dest: "/etc/sudoers.d/{{ item.name }}"
+    content: "{{ item.name }} ALL=(ALL) NOPASSWD:ALL\n"
+    owner: root
+    group: root
+    mode: "0440"
+  when: item.sudo | default(false)
+  loop: "{{ system_users }}"

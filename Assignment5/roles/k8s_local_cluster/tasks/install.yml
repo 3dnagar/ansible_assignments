@@ -1,0 +1,17 @@
+---
+- name: Check if KIND is already installed
+  command: "{{ kind_install_path }} version"
+  register: kind_check
+  changed_when: false
+  failed_when: false
+  when: k8s_distribution == "kind"
+
+
+- name: Install KIND binary
+  get_url:
+    url: "https://kind.sigs.k8s.io/dl/{{ kind_binary_version }}/kind-linux-amd64"
+    dest: "{{ kind_install_path }}"
+    mode: '0755'
+  when:
+    - k8s_distribution == "kind"
+    - kind_check.rc != 0

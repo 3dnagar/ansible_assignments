@@ -1,0 +1,21 @@
+---
+- name: Set system timezone
+  timezone:
+    name: "{{ system_timezone }}"
+
+- name: Disable root SSH login
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PermitRootLogin'
+    line: 'PermitRootLogin no'
+  when: ssh_disable_root_login
+  notify: restart ssh
+
+- name: Disable SSH password authentication
+  lineinfile:
+    path: /etc/ssh/sshd_config
+    regexp: '^#?PasswordAuthentication'
+    line: 'PasswordAuthentication no'
+  when: ssh_disable_password_auth
+  notify: restart ssh
+

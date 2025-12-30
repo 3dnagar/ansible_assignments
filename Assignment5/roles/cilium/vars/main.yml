@@ -1,0 +1,5 @@
+
+
+cilium_helm_repo: https://helm.cilium.io
+cilium_release_name: cilium
+

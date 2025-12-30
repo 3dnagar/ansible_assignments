@@ -1,0 +1,8 @@
+---
+- name: Configure Linux systems using system_manager role
+  hosts: all
+  become: yes
+  gather_facts: yes
+
+  roles:
+    - system_manager

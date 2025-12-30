@@ -1,0 +1,32 @@
+#SPDX-License-Identifier: MIT-0
+---
+# vars file for system_manager
+########################################
+# Git Repository Management
+########################################
+git_repositories:
+  - repo: https://github.com/3dnagar/demo
+    dest: /opt/apps/app
+    version: main
+    update_repo: false
+
+  - repo: https://github.com/3dnagar/demo
+    dest: /opt/scripts
+    version: main
+    update_repo: false
+
+########################################
+# System Settings
+########################################
+system_timezone: Asia/Kolkata
+
+########################################
+# SSH Hardening
+########################################
+ssh_disable_root_login: true
+ssh_disable_password_auth: true
+
+
+system_directory_owner: root
+system_directory_group: root
+system_directory_mode: "0755"

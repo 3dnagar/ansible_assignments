@@ -1,0 +1,24 @@
+
+
+# Cilium version
+cilium_version: "1.15.1"
+
+# Namespace
+cilium_namespace: kube-system
+
+# Environment
+k8s_environment: local      # local | cloud
+k8s_distribution: kind      # kind | minikube
+
+# Feature flags
+cilium_enable_hubble: true
+cilium_enable_hubble_ui: false
+cilium_enable_kube_proxy_replacement: true
+
+# IPAM configuration
+cluster_pool_ipv4_cidr: "10.0.0.0/8"
+cluster_pool_ipv4_mask_size: 24
+
+# Reinstall control
+cilium_force_reinstall: false
+

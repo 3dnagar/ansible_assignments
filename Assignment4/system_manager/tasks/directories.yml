@@ -1,0 +1,8 @@
+- name: Create required directory structure
+  file:
+    path: "{{ item.path }}"
+    state: directory
+    owner: "{{ system_directory_owner }}"
+    group: "{{ system_directory_group }}"
+    mode: "{{ system_directory_mode }}"
+  loop: "{{ system_directories }}"

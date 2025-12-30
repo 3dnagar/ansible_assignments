@@ -1,0 +1,28 @@
+---
+# ---------- KIND CLUSTER ----------
+- name: Check if KIND cluster already exists
+  command: "{{ kind_install_path }} get clusters"
+  register: kind_clusters
+  changed_when: false
+  failed_when: false
+  when: k8s_distribution == "kind"
+
+
+- name: Generate KIND cluster config
+  template:
+    src: kind-config.yaml.j2
+    dest: /tmp/{{ cluster_name }}-kind-config.yaml
+  when:
+    - k8s_distribution == "kind"
+    - cluster_name not in kind_clusters.stdout
+
+
+- name: Create KIND cluster
+  command: >
+    {{ kind_install_path }} create cluster
+    --name {{ cluster_name }}
+    --image {{ kind_image }}
+    --config /tmp/{{ cluster_name }}-kind-config.yaml
+  when:
+    - k8s_distribution == "kind"
+    - cluster_name not in kind_clusters.stdout
